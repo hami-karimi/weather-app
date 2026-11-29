@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Weather App</title>
+    <link rel="stylesheet" href="./css/cssrest.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script src="./js/app.js" defer></script>
   </head>
@@ -52,11 +53,158 @@
           />
           <circle cx="12" cy="10" r="3" />
         </svg>
-        <p class="header__city">تهران، تهران</p>
+        <input
+          type="search"
+          class="header__city"
+          value="تهران، تهران"
+          aria-label="جستجوی شهر"
+        />
       </div>
       <div class="header__date">
-        <p class="header__date-text">سه‌شنبه ۱۴ شهریور</p>
+        <h1 class="header__date-text">سه‌شنبه ۱۴ شهریور</h1>
       </div>
     </header>
+    <main class="weather-card">
+      <section class="today-weather">
+        <div class="today-weather__visual">
+          <img
+            src="./assets/Sun-cloud-angled-rain2.svg"
+            alt="ابری بارانی و خورشید"
+            class="today-weather__icon"
+          />
+        </div>
+
+        <div class="today-weather__details">
+          <p class="today-weather__temperature">۱۴°</p>
+          <p class="today-weather__description">بارانی</p>
+
+          <div class="today-weather__range">
+            <p class="today-weather__min">۱۷° حداقل</p>
+            <p class="today-weather__max">۲۱° حداکثر</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="weekly-forecast">
+        <div class="weekly-forecast__title">
+          <img
+            src="./assets/calendar.svg"
+            alt="تقویم"
+            class="weekly-forecast__title-icon"
+          />
+          <p class="weekly-forecast__title-text">پیش‌بینی روزهای آینده</p>
+        </div>
+        <ul class="weekly-forecast__list">
+          <li class="weekly-forecast__item">
+            <p class="weekly-forecast__day">چهارشنبه</p>
+            <img
+              src="./assets/Cloud-little-rain.svg"
+              alt="ابر بارانی"
+              class="weekly-forecast__icon"
+            />
+            <div class="weekly-forecast__temperatures">
+              <div class="weekly-forecast__max">
+                <span>۱۸°</span>
+                <span>حداکثر</span>
+              </div>
+              <div class="weekly-forecast__min">
+                <span>۱۱°</span>
+                <span>حداقل</span>
+              </div>
+            </div>
+          </li>
+          <li class="weekly-forecast__item">
+            <p class="weekly-forecast__day">پنج‌شنبه</p>
+            <img
+              src="./assets/Cloud-mid-rain.svg"
+              alt="ابر بارانی"
+              class="weekly-forecast__icon"
+            />
+            <div class="weekly-forecast__temperatures">
+              <div class="weekly-forecast__max">
+                <span>۱۵°</span>
+                <span>حداکثر</span>
+              </div>
+              <div class="weekly-forecast__min">
+                <span>۱۰°</span>
+                <span>حداقل</span>
+              </div>
+            </div>
+          </li>
+          <li class="weekly-forecast__item">
+            <p class="weekly-forecast__day">جمعه</p>
+            <img
+              src="./assets/Cloud-3-zap.svg"
+              alt="ابر بارانی"
+              class="weekly-forecast__icon"
+            />
+            <div class="weekly-forecast__temperatures">
+              <div class="weekly-forecast__max">
+                <span>۱۲°</span>
+                <span>حداکثر</span>
+              </div>
+              <div class="weekly-forecast__min">
+                <span>۷°</span>
+                <span>حداقل</span>
+              </div>
+            </div>
+          </li>
+          <li class="weekly-forecast__item">
+            <p class="weekly-forecast__day">شنبه</p>
+            <img
+              src="./assets/Cloud-angled-rain.svg"
+              alt="ابر بارانی"
+              class="weekly-forecast__icon"
+            />
+            <div class="weekly-forecast__temperatures">
+              <div class="weekly-forecast__max">
+                <span>۹°</span>
+                <span>حداکثر</span>
+              </div>
+              <div class="weekly-forecast__min">
+                <span>۵°</span>
+                <span>حداقل</span>
+              </div>
+            </div>
+          </li>
+          <li class="weekly-forecast__item">
+            <p class="weekly-forecast__day">یک‌شنبه</p>
+            <img
+              src="./assets/Sun-cloud-mid-rain.svg"
+              alt="ابر بارانی"
+              class="weekly-forecast__icon"
+            />
+            <div class="weekly-forecast__temperatures">
+              <div class="weekly-forecast__max">
+                <span>۱۴°</span>
+                <span>حداکثر</span>
+              </div>
+              <div class="weekly-forecast__min">
+                <span>۱۱°</span>
+                <span>حداقل</span>
+              </div>
+            </div>
+          </li>
+          <li class="weekly-forecast__item">
+            <p class="weekly-forecast__day">دوشنبه</p>
+            <img
+              src="./assets/Sun-cloud-hailstone.svg"
+              alt="ابر بارانی"
+              class="weekly-forecast__icon"
+            />
+            <div class="weekly-forecast__temperatures">
+              <div class="weekly-forecast__max">
+                <span>۲۴°</span>
+                <span>حداکثر</span>
+              </div>
+              <div class="weekly-forecast__min">
+                <span>۱۱°</span>
+                <span>حداقل</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
   </body>
 </html>

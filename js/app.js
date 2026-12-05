@@ -1,5 +1,3 @@
-// const title = document.querySelector("#title");
-// title.textContent = "Weather App";
 const currentWeather = {
   temperature: "۱۴",
   description: "باران ملایم",

@@ -88,8 +88,8 @@ const cities = [
       {
         day: "دوشنبه",
         icon: "./assets/Sun-cloud-angled-rain2.svg",
-        min: 16,
-        max: 21,
+        min: 160,
+        max: 100,
       },
     ],
   },
@@ -108,42 +108,118 @@ function renderCurrent(weatherData) {
 renderCurrent(cities[0]);
 const weeklyForecast = document.querySelector(".weekly-forecast__list");
 
-let selectedCity = cities[0];
+let selectedCity = cities[1];
 
-for (const dayForecast of selectedCity.forecast) {
-  const forecastItem = document.createElement("li");
-  forecastItem.classList.add("weekly-forecast__item");
-  const forecastDay = document.createElement("p");
-  forecastDay.classList.add("weekly-forecast__day");
-  forecastDay.textContent = dayForecast.day;
-  const forecastIcon = document.createElement("img");
-  forecastIcon.classList.add("weekly-forecast__icon");
-  forecastIcon.src = dayForecast.icon;
-  forecastIcon.alt = "ابر بارانی";
-  const forecastTemp = document.createElement("div");
-  forecastTemp.classList.add("weekly-forecast__temperatures");
-  const forecastMaxTemp = document.createElement("div");
-  forecastMaxTemp.classList.add("weekly-forecast__max");
-  const tempMaxNumber = document.createElement("span");
-  tempMaxNumber.textContent = `${dayForecast.max}°`;
-  const tempMaxText = document.createElement("span");
-  tempMaxText.textContent = "حداکثر";
-  const forecastMinTemp = document.createElement("div");
-  forecastMinTemp.classList.add("weekly-forecast__min");
-  const tempMinNumber = document.createElement("span");
-  tempMinNumber.textContent = `${dayForecast.min}°`;
-  const tempMinText = document.createElement("span");
-  tempMinText.textContent = "حداقل";
+function renderForecast(cityData) {
+  weeklyForecast.textContent = "";
+  for (const dayForecast of cityData.forecast) {
+    const forecastItem = document.createElement("li");
+    forecastItem.classList.add("weekly-forecast__item");
+    const forecastDay = document.createElement("p");
+    forecastDay.classList.add("weekly-forecast__day");
+    forecastDay.textContent = dayForecast.day;
+    const forecastIcon = document.createElement("img");
+    forecastIcon.classList.add("weekly-forecast__icon");
+    forecastIcon.src = dayForecast.icon;
+    forecastIcon.alt = "ابر بارانی";
+    const forecastTemp = document.createElement("div");
+    forecastTemp.classList.add("weekly-forecast__temperatures");
+    const forecastMaxTemp = document.createElement("div");
+    forecastMaxTemp.classList.add("weekly-forecast__max");
+    const tempMaxNumber = document.createElement("span");
+    tempMaxNumber.textContent = `${dayForecast.max}°`;
+    const tempMaxText = document.createElement("span");
+    tempMaxText.textContent = "حداکثر";
+    const forecastMinTemp = document.createElement("div");
+    forecastMinTemp.classList.add("weekly-forecast__min");
+    const tempMinNumber = document.createElement("span");
+    tempMinNumber.textContent = `${dayForecast.min}°`;
+    const tempMinText = document.createElement("span");
+    tempMinText.textContent = "حداقل";
 
-  forecastMaxTemp.appendChild(tempMaxNumber);
-  forecastMaxTemp.appendChild(tempMaxText);
-  forecastMinTemp.appendChild(tempMinNumber);
-  forecastMinTemp.appendChild(tempMinText);
-  forecastTemp.appendChild(forecastMaxTemp);
-  forecastTemp.appendChild(forecastMinTemp);
-  forecastItem.appendChild(forecastDay);
-  forecastItem.appendChild(forecastIcon);
-  forecastItem.appendChild(forecastTemp);
+    forecastMaxTemp.appendChild(tempMaxNumber);
+    forecastMaxTemp.appendChild(tempMaxText);
+    forecastMinTemp.appendChild(tempMinNumber);
+    forecastMinTemp.appendChild(tempMinText);
+    forecastTemp.appendChild(forecastMaxTemp);
+    forecastTemp.appendChild(forecastMinTemp);
+    forecastItem.appendChild(forecastDay);
+    forecastItem.appendChild(forecastIcon);
+    forecastItem.appendChild(forecastTemp);
 
-  weeklyForecast.appendChild(forecastItem);
+    weeklyForecast.appendChild(forecastItem);
+  }
 }
+renderForecast(selectedCity);
+renderForecast(selectedCity);
+
+const citiesSection = document.createElement("div");
+citiesSection.classList.add("header__search");
+const searchBar = document.querySelector(".header__location");
+searchBar.appendChild(citiesSection);
+
+for (const city of cities) {
+  const cityButton = document.createElement("button");
+  cityButton.classList.add("header__button");
+  const locIcon = document.createElement("img");
+  locIcon.src = "./assets/Vector.svg";
+  locIcon.classList.add("header-search__icon");
+  cityButton.appendChild(locIcon);
+  cityButton.appendChild(document.createTextNode(city.name));
+  citiesSection.appendChild(cityButton);
+  cityButton.addEventListener("click", function () {
+    selectedCity = city;
+    renderCurrent(selectedCity);
+    renderForecast(selectedCity);
+    console.log(selectedCity);
+    citiesSection.classList.remove("header__search--open");
+  });
+}
+const searchInput = document.querySelector(".header__city");
+searchInput.addEventListener("click", function () {
+  citiesSection.classList.toggle("header__search--open");
+});
+document.addEventListener("click", function (event) {
+  const isInside = searchBar.contains(event.target);
+  if (!isInside) {
+    citiesSection.classList.remove("header__search--open");
+  }
+});
+searchInput.addEventListener("input", function () {
+  citiesSection.classList.add("header__search--open");
+
+  citiesSection.textContent = "";
+  const userText = searchInput.value;
+
+  const filteredCities = cities.filter(function (city) {
+    return city.name.includes(userText);
+  });
+
+  for (const fcity of filteredCities) {
+    const cityButton = document.createElement("button");
+    cityButton.classList.add("header__button");
+    const locIcon = document.createElement("img");
+    locIcon.src = "./assets/Vector.svg";
+    locIcon.classList.add("header-search__icon");
+    cityButton.appendChild(locIcon);
+    citiesSection.appendChild(cityButton);
+    cityButton.addEventListener("click", function () {
+      selectedCity = fcity;
+      renderCurrent(selectedCity);
+      renderForecast(selectedCity);
+      citiesSection.classList.remove("header__search--open");
+    });
+    const cityName = document.createElement("span");
+    cityName.classList.add("header__button--cityname");
+    const searchedWord = document.createElement("span");
+    searchedWord.classList.add("header__button--searched-word");
+
+    searchedWord.textContent = fcity.name.slice(0, userText.length);
+
+    cityName.appendChild(searchedWord);
+    cityName.appendChild(
+      document.createTextNode(fcity.name.slice(userText.length)),
+    );
+    cityButton.appendChild(cityName);
+  }
+});

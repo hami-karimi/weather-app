@@ -4,11 +4,100 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Weather App</title>
+    <link rel="stylesheet" href="./css/cssrest.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script src="./js/app.js" defer></script>
   </head>
   <body>
-    <h1 id="title">اپلیکیشن آب‌وهوا</h1>
-    <p id="message">در حال آماده‌سازی...</p>
+    <div class="background-waves">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0 0 C180 65 280 100 460 65 C650 25 760 0 930 30 C1120 70 1280 25 1440 70 L1440 260 L0 260 Z"
+          fill="#FFFFFF"
+          opacity="0.035"
+        />
+
+        <path
+          d="M0 110 C180 75 320 160 540 180 C760 205 900 120 1080 120 C1240 120 1350 140 1440 160 L1440 260 L0 260 Z"
+          fill="#FFFFFF"
+          opacity="0.045"
+        />
+
+        <path
+          d="M0 210 C220 190 320 250 560 250 C800 250 950 190 1150 205 C1280 215 1370 235 1440 245 L1440 260 L0 260 Z"
+          fill="#FFFFFF"
+          opacity="0.04"
+        />
+      </svg>
+    </div>
+    <header class="header">
+      <div class="header__location">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-map-pin preview-icon"
+        >
+          <path
+            d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+          />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <input
+          type="search"
+          class="header__city"
+          value="تهران، تهران"
+          aria-label="جستجوی شهر"
+        />
+      </div>
+      <div class="header__date">
+        <h1 class="header__date-text">سه‌شنبه ۱۴ شهریور</h1>
+      </div>
+    </header>
+    <main class="weather-card">
+      <section class="today-weather">
+        <div class="today-weather__visual">
+          <img
+            src="./assets/Sun-cloud-angled-rain2.svg"
+            alt="ابری بارانی و خورشید"
+            class="today-weather__icon"
+          />
+        </div>
+
+        <div class="today-weather__details">
+          <p class="today-weather__temperature" id="temperature"></p>
+          <p class="today-weather__description" id="description"></p>
+
+          <div class="today-weather__range">
+            <p class="today-weather__text">حداقل</p>
+            <p class="today-weather__min" id="min-temperature"></p>
+            <p class="today-weather__text">حداکثر</p>
+            <p class="today-weather__max" id="max-temperature"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="weekly-forecast">
+        <div class="weekly-forecast__title">
+          <img
+            src="./assets/calendar.svg"
+            alt="تقویم"
+            class="weekly-forecast__title-icon"
+          />
+          <p class="weekly-forecast__title-text">پیش‌بینی روزهای آینده</p>
+        </div>
+        <ul class="weekly-forecast__list"></ul>
+      </section>
+    </main>
   </body>
 </html>

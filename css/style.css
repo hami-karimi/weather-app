@@ -150,9 +150,22 @@ body {
   align-items: center;
 }
 .weekly-forecast__temperatures {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 32px;
-  justify-content: flex-end;
+  justify-self: end;
+}
+.weekly-forecast__max,
+.weekly-forecast__min {
+  display: grid;
+  grid-template-columns: 3ch auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.weekly-forecast__max span:first-child,
+.weekly-forecast__min span:first-child {
+  text-align: center;
 }
 .weekly-forecast__icon {
   width: 48px;

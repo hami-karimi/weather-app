@@ -33,17 +33,56 @@ const cities = [
     forecast: [],
   },
 ];
+let isLoading = false;
+const loadpage = document.querySelector(".loading");
+const elementsToHide = document.querySelectorAll("main , .header__date");
+const error = document.querySelector(".error-overlay");
+const errorButton = document.querySelector(".error-popup__retry");
+const todayDateShow = document.querySelector(".header__date-text");
+function datecatch() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=51.39&current=temperature_2m&timezone=Asia/Tehran`;
+  return url;
+}
+async function getDate() {
+  try {
+    const url = datecatch();
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("تاریخ روز دریافت نشد");
+    }
+    const data = await response.json();
+    const todayDate = data.current.time;
+    const dateOnly = todayDate.split("T")[0];
+    const dateObject = new Date(`${dateOnly}T00:00:00Z`);
+    const formattedDate = dateObject.toLocaleDateString("fa-IR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
+    todayDateShow.textContent = formattedDate;
+  } catch {
+    const today = new Date();
 
+    const formattedDate = today.toLocaleDateString("fa-IR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+
+    todayDateShow.textContent = formattedDate;
+  }
+}
+getDate();
 function buildUrl(city) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&timezone=auto`;
-  console.log(url);
   return url;
 }
 async function getWeather(city) {
   const url = buildUrl(city);
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error("ریدم تو ج.ا این کار نکرد");
+    throw new Error("دریافت اطلاعات با شکست مواجه شد !!");
   }
   const data = await response.json();
   const todayWeather = data.current.temperature_2m;
@@ -75,7 +114,6 @@ async function getWeather(city) {
     forecast.push(forecastDay);
   }
   city.forecast = forecast;
-  console.log(data);
 }
 const weatherTypes = {
   clear: {
@@ -153,7 +191,6 @@ const weatherCodeMap = {
   96: "thunderstorm",
   99: "thunderstorm",
 };
-// getWeather(cities[0]);
 function renderCurrent(weatherData) {
   document.querySelector("#temperature").textContent =
     `${weatherData.temperature.toLocaleString("fa-IR")}°`;
@@ -167,14 +204,33 @@ function renderCurrent(weatherData) {
 }
 
 async function loadCityWeather(city) {
+  if (isLoading) {
+    return;
+  }
   try {
+    isLoading = true;
+    for (const element of elementsToHide) {
+      element.classList.add("hide");
+    }
+    loadpage.classList.add("loading--active");
     await getWeather(city);
     renderCurrent(city);
     renderForecast(city);
   } catch {
-    console.log("بگایی شد ");
+    error.classList.add("error-overlay--active");
+  } finally {
+    isLoading = false;
+    loadpage.classList.remove("loading--active");
+    for (const element of elementsToHide) {
+      element.classList.remove("hide");
+    }
   }
 }
+errorButton.addEventListener("click", function () {
+  error.classList.remove("error-overlay--active");
+  selectedCity = cities[0];
+  loadCityWeather(selectedCity);
+});
 loadCityWeather(cities[0]);
 const weeklyForecast = document.querySelector(".weekly-forecast__list");
 
@@ -220,7 +276,6 @@ function renderForecast(cityData) {
     weeklyForecast.appendChild(forecastItem);
   }
 }
-// renderForecast(selectedCity);
 
 const citiesSection = document.createElement("div");
 citiesSection.classList.add("header__search");
@@ -238,8 +293,7 @@ for (const city of cities) {
   citiesSection.appendChild(cityButton);
   cityButton.addEventListener("click", function () {
     selectedCity = city;
-    renderCurrent(selectedCity);
-    renderForecast(selectedCity);
+    loadCityWeather(selectedCity);
     citiesSection.classList.remove("header__search--open");
   });
 }
@@ -273,8 +327,7 @@ searchInput.addEventListener("input", function () {
     citiesSection.appendChild(cityButton);
     cityButton.addEventListener("click", function () {
       selectedCity = fcity;
-      renderCurrent(selectedCity);
-      renderForecast(selectedCity);
+      loadCityWeather(selectedCity);
       citiesSection.classList.remove("header__search--open");
     });
     const cityName = document.createElement("span");

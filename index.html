@@ -9,6 +9,24 @@
     <script src="./js/app.js" defer></script>
   </head>
   <body>
+    <div class="loading">
+      <img
+        src="./assets/spin.svg"
+        alt="a shape like spin that turn until load is complete"
+        class="loading__spin"
+      />
+    </div>
+    <div class="error-overlay">
+      <div class="error-popup">
+        <strong class="error-popup__title">دریافت اطلاعات ناموفق بود</strong>
+        <p class="error-popup__text">
+          در دریافت اطلاعات آب و هوا مشکلی پیش آمد لطفا دوباره تلاش کنید.
+        </p>
+        <button class="error-popup__retry" type="button">
+          بازگشت به صفحه اصلی
+        </button>
+      </div>
+    </div>
     <div class="background-waves">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -61,7 +79,7 @@
         />
       </div>
       <div class="header__date">
-        <h1 class="header__date-text">سه‌شنبه ۱۴ شهریور</h1>
+        <h1 class="header__date-text"></h1>
       </div>
     </header>
     <main class="weather-card">

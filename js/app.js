@@ -228,13 +228,17 @@ async function loadCityWeather(city) {
 }
 errorButton.addEventListener("click", function () {
   error.classList.remove("error-overlay--active");
-  selectedCity = cities[0];
   loadCityWeather(selectedCity);
 });
-loadCityWeather(cities[0]);
+const savedCityName = localStorage.getItem("selectedCity");
+const savedCity = cities.find(function (city) {
+  return city.name === savedCityName;
+});
+let selectedCity = savedCity || cities[0];
+loadCityWeather(selectedCity);
 const weeklyForecast = document.querySelector(".weekly-forecast__list");
 
-let selectedCity = cities[0];
+// let selectedCity = cities[0];
 
 function renderForecast(cityData) {
   weeklyForecast.textContent = "";
@@ -293,6 +297,7 @@ for (const city of cities) {
   citiesSection.appendChild(cityButton);
   cityButton.addEventListener("click", function () {
     selectedCity = city;
+    localStorage.setItem("selectedCity", selectedCity.name);
     loadCityWeather(selectedCity);
     citiesSection.classList.remove("header__search--open");
   });
@@ -327,6 +332,7 @@ searchInput.addEventListener("input", function () {
     citiesSection.appendChild(cityButton);
     cityButton.addEventListener("click", function () {
       selectedCity = fcity;
+      localStorage.setItem("selectedCity", fcity.name);
       loadCityWeather(selectedCity);
       citiesSection.classList.remove("header__search--open");
     });

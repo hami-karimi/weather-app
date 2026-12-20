@@ -39,6 +39,18 @@ const elementsToHide = document.querySelectorAll("main , .header__date");
 const error = document.querySelector(".error-overlay");
 const errorButton = document.querySelector(".error-popup__retry");
 const todayDateShow = document.querySelector(".header__date-text");
+const body = document.body;
+updateTheme();
+function updateTheme() {
+  const liveTime = new Date();
+  const currentTime = liveTime.getHours();
+  if (currentTime >= 6 && currentTime < 18) {
+    body.classList.remove("night");
+  } else {
+    body.classList.add("night");
+  }
+}
+// setInterval(updateTheme, 60000);
 function datecatch() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=51.39&current=temperature_2m&timezone=Asia/Tehran`;
   return url;
@@ -92,6 +104,7 @@ async function getWeather(city) {
   const todayWeatherTempInfos = weatherTypes[todayWeatherTempInfo];
   city.description = todayWeatherTempInfos.description;
   city.icon = todayWeatherTempInfos.icon;
+  city.nightIcon = todayWeatherTempInfos.nightIcon;
   const todayMaxTemp = data.daily.temperature_2m_max[0];
   city.max = todayMaxTemp;
   const todayMinTemp = data.daily.temperature_2m_min[0];
@@ -119,46 +132,57 @@ const weatherTypes = {
   clear: {
     description: "آسمان صاف",
     icon: "./assets/Sun.svg",
+    nightIcon: "./assets/Moon.svg",
   },
   mostlyClear: {
     description: "عمدتاً صاف",
     icon: "./assets/Sun-cloud.svg",
+    nightIcon: "./assets/Moon-cloud.svg",
   },
   partlyCloudy: {
     description: "نیمه‌ابری",
     icon: "./assets/Sun-cloud-hailstone.svg",
+    nightIcon: "./assets/Moon-cloud-hailstone.svg",
   },
   cloudy: {
     description: "کاملاً ابری",
     icon: "./assets/Cloud.svg",
+    nightIcon: "./assets/Cloud.svg",
   },
   fog: {
     description: "مه‌آلود",
     icon: "./assets/Cloud-little-rain.svg",
+    nightIcon: "./assets/Cloud-little-rain.svg",
   },
   drizzle: {
     description: "باران نم‌نم",
     icon: "./assets/Cloud-little-rain.svg",
+    nightIcon: "./assets/Moon-cloud-little-rain.svg",
   },
   rain: {
     description: "بارانی",
     icon: "./assets/Sun-cloud-mid-rain.svg",
+    nightIcon: "./assets/Moon-cloud-mid-rain.svg",
   },
   snow: {
     description: "برفی",
     icon: "./assets/Cloud-snow.svg",
+    nightIcon: "./assets/Moon-cloud-little-snow.svg",
   },
   rainShowers: {
     description: "رگبار باران",
     icon: "./assets/Big-rain-drops.svg",
+    nightIcon: "./assets/Big-rain-drops.svg",
   },
   snowShowers: {
     description: "رگبار برف",
     icon: "./assets/Big-snow.svg",
+    nightIcon: "./assets/Big-snow.svg",
   },
   thunderstorm: {
     description: "رعدوبرق",
     icon: "./assets/Cloud-3-zap.svg",
+    nightIcon: "./assets/Moon-cloud-zap.svg",
   },
 };
 const weatherCodeMap = {
@@ -200,7 +224,12 @@ function renderCurrent(weatherData) {
   document.querySelector("#max-temperature").textContent =
     `${weatherData.max.toLocaleString("fa-IR")}°`;
   document.querySelector(".header__city").value = weatherData.name;
-  document.querySelector(".today-weather__icon").src = weatherData.icon;
+  let currentIcon = weatherData.icon;
+
+  if (body.classList.contains("night")) {
+    currentIcon = weatherData.nightIcon || weatherData.icon;
+  }
+  document.querySelector(".today-weather__icon").src = currentIcon;
 }
 
 async function loadCityWeather(city) {
@@ -237,9 +266,14 @@ const savedCity = cities.find(function (city) {
 let selectedCity = savedCity || cities[0];
 loadCityWeather(selectedCity);
 const weeklyForecast = document.querySelector(".weekly-forecast__list");
+function refreshTheme() {
+  updateTheme();
+  if (selectedCity.temperature !== null) {
+    renderCurrent(selectedCity);
+  }
+}
 
-// let selectedCity = cities[0];
-
+setInterval(refreshTheme, 60000);
 function renderForecast(cityData) {
   weeklyForecast.textContent = "";
   for (const dayForecast of cityData.forecast) {

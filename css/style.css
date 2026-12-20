@@ -8,6 +8,7 @@
   --color-accent: #2dc8ea;
   --color-white: #ffffff;
   --color-text: #000000;
+  --color-box-background: rgba(255, 255, 255, 0.15);
   --font-size-sm: 14px;
   --font-size-md: 16px;
   --font-size-lg: 20px;
@@ -130,7 +131,7 @@ body {
 }
 .weekly-forecast {
   padding: 16px;
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: var(--color-box-background);
   border-radius: 20px;
 }
 .weekly-forecast__title {
@@ -266,4 +267,12 @@ body {
 }
 .error-overlay--active {
   display: flex;
+}
+body.night {
+  --color-primary: #08244f;
+  --color-secondary: #134cb5;
+  --color-accent: #0b42ab;
+  --color-white: #ffffff;
+  --color-text: #000000;
+  --color-box-background: rgba(0, 16, 38, 0.3);
 }

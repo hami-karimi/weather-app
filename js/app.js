@@ -1,143 +1,196 @@
 const cities = [
   {
     name: "قم",
-    temperature: 14,
-    description: "باران ملایم",
-    icon: "./assets/Cloud-little-rain.svg",
-    min: 11,
-    max: 21,
-    forecast: [
-      {
-        day: "چهارشنبه",
-        icon: "./assets/Sun-cloud-angled-rain2.svg",
-        min: 12,
-        max: 18,
-      },
-      {
-        day: "پنجشنبه",
-        icon: "./assets/Cloud-angled-rain.svg",
-        min: 13,
-        max: 19,
-      },
-      {
-        day: "جمعه",
-        icon: "./assets/Cloud-3-zap.svg",
-        min: 14,
-        max: 20,
-      },
-      {
-        day: "شنبه",
-        icon: "./assets/Cloud-mid-rain.svg",
-        min: 11,
-        max: 17,
-      },
-      {
-        day: "یکشنبه",
-        icon: "./assets/Sun-cloud-hailstone.svg",
-        min: 10,
-        max: 16,
-      },
-      {
-        day: "دوشنبه",
-        icon: "./assets/Sun-cloud-mid-rain.svg",
-        min: 12,
-        max: 18,
-      },
-    ],
+    latitude: 34.64,
+    longitude: 50.88,
+    temperature: null,
+    description: "",
+    icon: "",
+    min: null,
+    max: null,
+    forecast: [],
   },
   {
     name: "تهران",
-    temperature: 12,
-    description: "بارانی",
-    icon: "./assets/Cloud-mid-rain.svg",
-    min: 8,
-    max: 15,
-    forecast: [
-      {
-        day: "چهارشنبه",
-        icon: "./assets/Cloud-mid-rain.svg",
-        min: 7,
-        max: 14,
-      },
-      {
-        day: "پنجشنبه",
-        icon: "./assets/Sun-cloud-angled-rain2.svg",
-        min: 9,
-        max: 16,
-      },
-      {
-        day: "جمعه",
-        icon: "./assets/Sun-cloud-angled-rain2.svg",
-        min: 6,
-        max: 13,
-      },
-      {
-        day: "شنبه",
-        icon: "./assets/Cloud-little-rain.svg",
-        min: 8,
-        max: 15,
-      },
-      {
-        day: "یکشنبه",
-        icon: "./assets/Sun-cloud-mid-rain.svg",
-        min: 5,
-        max: 12,
-      },
-      {
-        day: "دوشنبه",
-        icon: "./assets/Cloud-mid-rain.svg",
-        min: 7,
-        max: 14,
-      },
-    ],
+    latitude: 35.69,
+    longitude: 51.39,
+    temperature: null,
+    description: "",
+    icon: "",
+    min: null,
+    max: null,
+    forecast: [],
   },
   {
     name: "شیراز",
-    temperature: 19,
-    description: "نیمه‌ابری",
-    icon: "./assets/Sun-cloud-hailstone.svg",
-    min: 11,
-    max: 22,
-    forecast: [
-      {
-        day: "چهارشنبه",
-        icon: "./assets/Cloud-angled-rain.svg",
-        min: 10,
-        max: 21,
-      },
-      {
-        day: "پنجشنبه",
-        icon: "./assets/Cloud-3-zap.svg",
-        min: 12,
-        max: 23,
-      },
-      {
-        day: "جمعه",
-        icon: "./assets/Sun-cloud-mid-rain.svg",
-        min: 13,
-        max: 24,
-      },
-      {
-        day: "شنبه",
-        icon: "./assets/Cloud-mid-rain.svg",
-        min: 9,
-        max: 20,
-      },
-      {
-        day: "یکشنبه",
-        icon: "./assets/Sun-cloud-hailstone.svg",
-        min: 11,
-        max: 22,
-      },
-      {
-        day: "دوشنبه",
-        icon: "./assets/Sun-cloud-mid-rain.svg",
-        min: 12,
-        max: 23,
-      },
-    ],
+    latitude: 29.59,
+    longitude: 52.58,
+    temperature: null,
+    description: "",
+    icon: "",
+    min: null,
+    max: null,
+    forecast: [],
   },
 ];
+let isLoading = false;
+const loadpage = document.querySelector(".loading");
+const elementsToHide = document.querySelectorAll("main , .header__date");
+const error = document.querySelector(".error-overlay");
+const errorButton = document.querySelector(".error-popup__retry");
+const todayDateShow = document.querySelector(".header__date-text");
+function datecatch() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=51.39&current=temperature_2m&timezone=Asia/Tehran`;
+  return url;
+}
+async function getDate() {
+  try {
+    const url = datecatch();
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("تاریخ روز دریافت نشد");
+    }
+    const data = await response.json();
+    const todayDate = data.current.time;
+    const dateOnly = todayDate.split("T")[0];
+    const dateObject = new Date(`${dateOnly}T00:00:00Z`);
+    const formattedDate = dateObject.toLocaleDateString("fa-IR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
+    todayDateShow.textContent = formattedDate;
+  } catch {
+    const today = new Date();
+
+    const formattedDate = today.toLocaleDateString("fa-IR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+
+    todayDateShow.textContent = formattedDate;
+  }
+}
+getDate();
+function buildUrl(city) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&timezone=auto`;
+  return url;
+}
+async function getWeather(city) {
+  const url = buildUrl(city);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("دریافت اطلاعات با شکست مواجه شد !!");
+  }
+  const data = await response.json();
+  const todayWeather = data.current.temperature_2m;
+  city.temperature = todayWeather;
+  const todayWeatherTemp = data.current.weather_code;
+  const todayWeatherTempInfo = weatherCodeMap[todayWeatherTemp];
+  const todayWeatherTempInfos = weatherTypes[todayWeatherTempInfo];
+  city.description = todayWeatherTempInfos.description;
+  city.icon = todayWeatherTempInfos.icon;
+  const todayMaxTemp = data.daily.temperature_2m_max[0];
+  city.max = todayMaxTemp;
+  const todayMinTemp = data.daily.temperature_2m_min[0];
+  city.min = todayMinTemp;
+  const forecast = [];
+  for (let i = 1; i < data.daily.time.length; i++) {
+    const date = new Date(data.daily.time[i] + "T12:00:00");
+    const day = date.toLocaleDateString("fa-IR", { weekday: "long" });
+    const code = data.daily.weather_code[i];
+    const min = data.daily.temperature_2m_min[i];
+    const max = data.daily.temperature_2m_max[i];
+    const weatherType = weatherCodeMap[code];
+    const weatherInfo = weatherTypes[weatherType];
+    const forecastDay = {
+      day: day,
+      icon: weatherInfo.icon,
+      min: min,
+      max: max,
+    };
+    forecast.push(forecastDay);
+  }
+  city.forecast = forecast;
+}
+const weatherTypes = {
+  clear: {
+    description: "آسمان صاف",
+    icon: "./assets/Sun.svg",
+  },
+  mostlyClear: {
+    description: "عمدتاً صاف",
+    icon: "./assets/Sun-cloud.svg",
+  },
+  partlyCloudy: {
+    description: "نیمه‌ابری",
+    icon: "./assets/Sun-cloud-hailstone.svg",
+  },
+  cloudy: {
+    description: "کاملاً ابری",
+    icon: "./assets/Cloud.svg",
+  },
+  fog: {
+    description: "مه‌آلود",
+    icon: "./assets/Cloud-little-rain.svg",
+  },
+  drizzle: {
+    description: "باران نم‌نم",
+    icon: "./assets/Cloud-little-rain.svg",
+  },
+  rain: {
+    description: "بارانی",
+    icon: "./assets/Sun-cloud-mid-rain.svg",
+  },
+  snow: {
+    description: "برفی",
+    icon: "./assets/Cloud-snow.svg",
+  },
+  rainShowers: {
+    description: "رگبار باران",
+    icon: "./assets/Big-rain-drops.svg",
+  },
+  snowShowers: {
+    description: "رگبار برف",
+    icon: "./assets/Big-snow.svg",
+  },
+  thunderstorm: {
+    description: "رعدوبرق",
+    icon: "./assets/Cloud-3-zap.svg",
+  },
+};
+const weatherCodeMap = {
+  0: "clear",
+  1: "mostlyClear",
+  2: "partlyCloudy",
+  3: "cloudy",
+  45: "fog",
+  48: "fog",
+  51: "drizzle",
+  53: "drizzle",
+  55: "drizzle",
+  56: "drizzle",
+  57: "drizzle",
+  61: "rain",
+  63: "rain",
+  65: "rain",
+  66: "rain",
+  67: "rain",
+  71: "snow",
+  73: "snow",
+  75: "snow",
+  77: "snow",
+  80: "rainShowers",
+  81: "rainShowers",
+  82: "rainShowers",
+  85: "snowShowers",
+  86: "snowShowers",
+  95: "thunderstorm",
+  96: "thunderstorm",
+  99: "thunderstorm",
+};
 function renderCurrent(weatherData) {
   document.querySelector("#temperature").textContent =
     `${weatherData.temperature.toLocaleString("fa-IR")}°`;
@@ -149,7 +202,36 @@ function renderCurrent(weatherData) {
   document.querySelector(".header__city").value = weatherData.name;
   document.querySelector(".today-weather__icon").src = weatherData.icon;
 }
-renderCurrent(cities[0]);
+
+async function loadCityWeather(city) {
+  if (isLoading) {
+    return;
+  }
+  try {
+    isLoading = true;
+    for (const element of elementsToHide) {
+      element.classList.add("hide");
+    }
+    loadpage.classList.add("loading--active");
+    await getWeather(city);
+    renderCurrent(city);
+    renderForecast(city);
+  } catch {
+    error.classList.add("error-overlay--active");
+  } finally {
+    isLoading = false;
+    loadpage.classList.remove("loading--active");
+    for (const element of elementsToHide) {
+      element.classList.remove("hide");
+    }
+  }
+}
+errorButton.addEventListener("click", function () {
+  error.classList.remove("error-overlay--active");
+  selectedCity = cities[0];
+  loadCityWeather(selectedCity);
+});
+loadCityWeather(cities[0]);
 const weeklyForecast = document.querySelector(".weekly-forecast__list");
 
 let selectedCity = cities[0];
@@ -194,8 +276,6 @@ function renderForecast(cityData) {
     weeklyForecast.appendChild(forecastItem);
   }
 }
-renderForecast(selectedCity);
-renderForecast(selectedCity);
 
 const citiesSection = document.createElement("div");
 citiesSection.classList.add("header__search");
@@ -213,8 +293,7 @@ for (const city of cities) {
   citiesSection.appendChild(cityButton);
   cityButton.addEventListener("click", function () {
     selectedCity = city;
-    renderCurrent(selectedCity);
-    renderForecast(selectedCity);
+    loadCityWeather(selectedCity);
     citiesSection.classList.remove("header__search--open");
   });
 }
@@ -248,8 +327,7 @@ searchInput.addEventListener("input", function () {
     citiesSection.appendChild(cityButton);
     cityButton.addEventListener("click", function () {
       selectedCity = fcity;
-      renderCurrent(selectedCity);
-      renderForecast(selectedCity);
+      loadCityWeather(selectedCity);
       citiesSection.classList.remove("header__search--open");
     });
     const cityName = document.createElement("span");

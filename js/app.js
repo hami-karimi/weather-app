@@ -107,7 +107,7 @@ function processWeatherData(data, city) {
   city.temperature = todayWeather;
 
   const todayWeatherTemp = data.current.weather_code;
-  const todayWeatherTempInfo = weatherCodeMap[todayWeatherTemp];
+  const todayWeatherTempInfo = weatherCodeMap[todayWeatherTemp] || "unknown";
   const todayWeatherTempInfos = weatherTypes[todayWeatherTempInfo];
 
   city.description = todayWeatherTempInfos.description;
@@ -132,7 +132,7 @@ function processWeatherData(data, city) {
     const min = data.daily.temperature_2m_min[i];
     const max = data.daily.temperature_2m_max[i];
 
-    const weatherType = weatherCodeMap[code];
+    const weatherType = weatherCodeMap[code] || "unknown";
     const weatherInfo = weatherTypes[weatherType];
 
     const forecastDay = {
@@ -208,6 +208,11 @@ const weatherTypes = {
     description: "رعدوبرق",
     icon: "./assets/Cloud-3-zap.svg",
     nightIcon: "./assets/Moon-cloud-zap.svg",
+  },
+  unknown: {
+    description: "وضعیت هوا نامشخص",
+    icon: "./assets/Cloud.svg",
+    nightIcon: "./assets/Cloud.svg",
   },
 };
 const weatherCodeMap = {

@@ -50,7 +50,7 @@ function updateTheme() {
     body.classList.add("night");
   }
 }
-// setInterval(updateTheme, 60000);
+
 function datecatch() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=51.39&current=temperature_2m&timezone=Asia/Tehran`;
   return url;

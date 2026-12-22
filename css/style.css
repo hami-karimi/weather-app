@@ -285,6 +285,12 @@ body:has(.header__city:focus) .blur-overlay {
 .header__location > svg {
   stroke: var(--color-white);
 }
+.header__no-result {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #888;
+}
 body.night {
   --color-primary: #08244f;
   --color-secondary: #134cb5;

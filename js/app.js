@@ -442,6 +442,14 @@ searchInput.addEventListener("input", function () {
   const filteredCities = cities.filter(function (city) {
     return city.name.includes(userText);
   });
+  if (filteredCities.length === 0) {
+    const noResult = document.createElement("p");
+    noResult.classList.add("header__no-result");
+    noResult.textContent = "شهری با این نام پیدا نشد";
+    citiesSection.appendChild(noResult);
+    return;
+  }
+
   for (const city of filteredCities) {
     const cityButton = createCityButton(city, userText);
     citiesSection.appendChild(cityButton);

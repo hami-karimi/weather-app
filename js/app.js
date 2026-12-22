@@ -89,44 +89,70 @@ function buildUrl(city) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&timezone=auto`;
   return url;
 }
-async function getWeather(city) {
+
+async function fetchWeatherData(city) {
   const url = buildUrl(city);
   const response = await fetch(url);
+
   if (!response.ok) {
     throw new Error("دریافت اطلاعات با شکست مواجه شد !!");
   }
+
   const data = await response.json();
+  return data;
+}
+
+function processWeatherData(data, city) {
   const todayWeather = data.current.temperature_2m;
   city.temperature = todayWeather;
+
   const todayWeatherTemp = data.current.weather_code;
   const todayWeatherTempInfo = weatherCodeMap[todayWeatherTemp];
   const todayWeatherTempInfos = weatherTypes[todayWeatherTempInfo];
+
   city.description = todayWeatherTempInfos.description;
   city.icon = todayWeatherTempInfos.icon;
   city.nightIcon = todayWeatherTempInfos.nightIcon;
+
   const todayMaxTemp = data.daily.temperature_2m_max[0];
   city.max = todayMaxTemp;
+
   const todayMinTemp = data.daily.temperature_2m_min[0];
   city.min = todayMinTemp;
+
   const forecast = [];
+
   for (let i = 1; i < data.daily.time.length; i++) {
     const date = new Date(data.daily.time[i] + "T12:00:00");
-    const day = date.toLocaleDateString("fa-IR", { weekday: "long" });
+    const day = date.toLocaleDateString("fa-IR", {
+      weekday: "long",
+    });
+
     const code = data.daily.weather_code[i];
     const min = data.daily.temperature_2m_min[i];
     const max = data.daily.temperature_2m_max[i];
+
     const weatherType = weatherCodeMap[code];
     const weatherInfo = weatherTypes[weatherType];
+
     const forecastDay = {
       day: day,
       icon: weatherInfo.icon,
       min: min,
       max: max,
     };
+
     forecast.push(forecastDay);
   }
+
   city.forecast = forecast;
 }
+
+async function getWeather(city) {
+  const data = await fetchWeatherData(city);
+  processWeatherData(data, city);
+}
+
 const weatherTypes = {
   clear: {
     description: "آسمان صاف",

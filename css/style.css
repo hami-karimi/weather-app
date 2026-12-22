@@ -197,7 +197,7 @@ body:has(.header__city:focus) .blur-overlay {
   z-index: 1;
   top: 60px;
   right: -6px;
-  padding: 15px 20px;
+  padding: 15px 6px 15px 20px;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -251,9 +251,7 @@ body:has(.header__city:focus) .blur-overlay {
 .loading__spin {
   animation: spin 1s linear infinite;
 }
-.hide {
-  display: none;
-}
+
 .error-overlay {
   display: none;
   z-index: 21;
@@ -365,4 +363,35 @@ body.night {
     align-items: center;
     justify-content: center;
   }
+  body {
+    background: linear-gradient(
+      to bottom right,
+      var(--color-primary) 0%,
+      var(--color-secondary) 50%,
+      var(--color-accent) 100%
+    );
+  }
+}
+@media (max-width: 768px) {
+  body {
+    background: linear-gradient(
+      to bottom right,
+      var(--color-primary) 0%,
+      var(--color-secondary) 50%,
+      var(--color-accent) 100%
+    );
+  }
+  .background-waves {
+    display: none;
+  }
+  .weather-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .today-weather {
+    align-self: stretch;
+  }
+}
+.hide {
+  display: none;
 }

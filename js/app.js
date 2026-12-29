@@ -33,31 +33,29 @@ const cities = [
     forecast: [],
   },
 ];
-let isLoading = false;
-const loadpage = document.querySelector(".loading");
+let weatherController = null;
+const loadingElement = document.querySelector(".loading");
 const elementsToHide = document.querySelectorAll("main , .header__date");
-const error = document.querySelector(".error-overlay");
-const errorButton = document.querySelector(".error-popup__retry");
-const todayDateShow = document.querySelector(".header__date-text");
+const errorOverlay = document.querySelector(".error-overlay");
+const retryButton = document.querySelector(".error-popup__retry");
+const todayDateElement = document.querySelector(".header__date-text");
+const DATE_URL =
+  "https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=51.39&current=temperature_2m&timezone=Asia/Tehran";
 const body = document.body;
 updateTheme();
 function updateTheme() {
-  const liveTime = new Date();
-  const currentTime = liveTime.getHours();
+  const currentDate = new Date();
+  const currentTime = currentDate.getHours();
   if (currentTime >= 6 && currentTime < 18) {
     body.classList.remove("night");
   } else {
     body.classList.add("night");
   }
 }
-function datecatch() {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=51.39&current=temperature_2m&timezone=Asia/Tehran`;
-  return url;
-}
+
 async function getDate() {
   try {
-    const url = datecatch();
-    const response = await fetch(url);
+    const response = await fetch(DATE_URL);
     if (!response.ok) {
       throw new Error("تاریخ روز دریافت نشد");
     }
@@ -71,7 +69,7 @@ async function getDate() {
       month: "long",
       timeZone: "UTC",
     });
-    todayDateShow.textContent = formattedDate;
+    todayDateElement.textContent = formattedDate;
   } catch {
     const today = new Date();
 
@@ -81,7 +79,7 @@ async function getDate() {
       month: "long",
     });
 
-    todayDateShow.textContent = formattedDate;
+    todayDateElement.textContent = formattedDate;
   }
 }
 getDate();
@@ -90,9 +88,9 @@ function buildUrl(city) {
   return url;
 }
 
-async function fetchWeatherData(city) {
+async function fetchWeatherData(city, signal) {
   const url = buildUrl(city);
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error("دریافت اطلاعات با شکست مواجه شد !!");
@@ -103,22 +101,22 @@ async function fetchWeatherData(city) {
 }
 
 function processWeatherData(data, city) {
-  const todayWeather = data.current.temperature_2m;
-  city.temperature = todayWeather;
+  const currentTemperature = data.current.temperature_2m;
+  city.temperature = currentTemperature;
 
-  const todayWeatherTemp = data.current.weather_code;
-  const todayWeatherTempInfo = weatherCodeMap[todayWeatherTemp] || "unknown";
-  const todayWeatherTempInfos = weatherTypes[todayWeatherTempInfo];
+  const weatherCode = data.current.weather_code;
+  const weatherType = weatherCodeMap[weatherCode] || "unknown";
+  const weatherInfo = weatherTypes[weatherType];
 
-  city.description = todayWeatherTempInfos.description;
-  city.icon = todayWeatherTempInfos.icon;
-  city.nightIcon = todayWeatherTempInfos.nightIcon;
+  city.description = weatherInfo.description;
+  city.icon = weatherInfo.icon;
+  city.nightIcon = weatherInfo.nightIcon;
 
-  const todayMaxTemp = data.daily.temperature_2m_max[0];
-  city.max = todayMaxTemp;
+  const todayMaxTemperature = data.daily.temperature_2m_max[0];
+  city.max = todayMaxTemperature;
 
-  const todayMinTemp = data.daily.temperature_2m_min[0];
-  city.min = todayMinTemp;
+  const todayMinTemperature = data.daily.temperature_2m_min[0];
+  city.min = todayMinTemperature;
 
   const forecast = [];
 
@@ -148,8 +146,8 @@ function processWeatherData(data, city) {
   city.forecast = forecast;
 }
 
-async function getWeather(city) {
-  const data = await fetchWeatherData(city);
+async function getWeather(city, signal) {
+  const data = await fetchWeatherData(city, signal);
   processWeatherData(data, city);
 }
 
@@ -263,30 +261,52 @@ function renderCurrent(weatherData) {
 }
 
 async function loadCityWeather(city) {
-  if (isLoading) {
-    return;
+  if (weatherController) {
+    weatherController.abort();
   }
+
+  const controller = new AbortController();
+  weatherController = controller;
+
   try {
-    isLoading = true;
     for (const element of elementsToHide) {
       element.classList.add("hide");
     }
-    loadpage.classList.add("loading--active");
-    await getWeather(city);
+
+    loadingElement.classList.add("loading--active");
+
+    await getWeather(city, controller.signal);
+
+    if (weatherController !== controller) {
+      return;
+    }
+
     renderCurrent(city);
     renderForecast(city);
-  } catch {
-    error.classList.add("error-overlay--active");
+  } catch (requestError) {
+    if (requestError.name === "AbortError") {
+      return;
+    }
+
+    if (weatherController !== controller) {
+      return;
+    }
+
+    errorOverlay.classList.add("error-overlay--active");
   } finally {
-    isLoading = false;
-    loadpage.classList.remove("loading--active");
-    for (const element of elementsToHide) {
-      element.classList.remove("hide");
+    if (weatherController === controller) {
+      loadingElement.classList.remove("loading--active");
+
+      for (const element of elementsToHide) {
+        element.classList.remove("hide");
+      }
+
+      weatherController = null;
     }
   }
 }
-errorButton.addEventListener("click", function () {
-  error.classList.remove("error-overlay--active");
+retryButton.addEventListener("click", function () {
+  errorOverlay.classList.remove("error-overlay--active");
   loadCityWeather(selectedCity);
 });
 const savedCityName = localStorage.getItem("selectedCity");
